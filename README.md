@@ -35,3 +35,7 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 - `project/` — brief, report template, marking criteria
 - `architecture/` — reference architecture
 - `event-generator/` — the shipment event generator used from session 2
+
+## How I hear that the platform is no longer fresh
+
+A Cloud Monitoring alert watches the age of the oldest unread message in the `air-events-dataflow` Pub/Sub subscription. If it passes 1 minute (Greenleaf freshness target: 60 s), an email goes to the owner. First check: is the Dataflow job running (`gcloud dataflow jobs list --region europe-west3 --status=active`), then its logs and system lag. Cost is watched by a budget of $30/month with emails at 50% and 90%.
