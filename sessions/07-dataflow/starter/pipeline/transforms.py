@@ -30,14 +30,25 @@ def parse_event(raw):
       - any field in REQUIRED is missing or empty
       - the event_type isn't in KNOWN_EVENT_TYPES
     Otherwise return the dict.
-
+    
     A pipeline that raises on one bad message retries it for ever and stops
     making progress, so bad messages are dropped here instead.
     """
     if isinstance(raw, bytes):
         raw = raw.decode("utf-8", errors="replace")
-    return json.loads(raw)
-
+    try:
+        event = json.loads(raw)
+    except ValueError:
+        return None
+    if not isinstance(event, dict):
+        return None
+    for field in REQUIRED:
+        if not event.get(field):
+            return None
+    event_type = event["event_type"]
+    if not isinstance(event_type, str) or event_type not in KNOWN_EVENT_TYPES:
+        return None
+    return event
 
 def event_timestamp(event):
     """The time the event happened, as Unix seconds (a float).
@@ -49,7 +60,7 @@ def event_timestamp(event):
     Beam windows by whatever this returns. Returning the time now would window
     by processing time: when the event reached you, not when the ship left.
     """
-    return datetime.now().timestamp()
+    return datetime.fromisoformat(event["event_time"]).timestamp()
 
 
 def dedupe_key(event):
@@ -61,7 +72,7 @@ def dedupe_key(event):
     The generator resends some events, like a carrier retrying a delivery.
     The pipeline keeps the first event it sees for each key and drops the rest.
     """
-    return event["shipment_id"]
+    return event["event_id"]
 
 
 def to_live_row(event):
