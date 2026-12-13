@@ -39,3 +39,48 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 ## How I hear that the platform is no longer fresh
 
 A Cloud Monitoring alert watches the age of the oldest unread message in the `air-events-dataflow` Pub/Sub subscription. If it passes 1 minute (Greenleaf freshness target: 60 s), an email goes to the owner. First check: is the Dataflow job running (`gcloud dataflow jobs list --region europe-west3 --status=active`), then its logs and system lag. Cost is watched by a budget of $30/month with emails at 50% and 90%.
+
+## What the platform does for Greenleaf Foods (SHP04)
+
+It turns shipment events on four ocean lanes (GBFXT→CNSHA, CNSHA→NLRTM, NLRTM→USHOU, CNYTN→USLAX) into numbers Greenleaf can act on: how fresh the data is (target 60 s) and the share of shipments on time per lane (target 65%). Budget: $30 per month.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  G[Event generator] --> K[Kafka on GKE]
+  G --> P[Pub/Sub]
+  K --> D[Dataflow streaming]
+  P --> D
+  D --> BQ[BigQuery]
+  K --> S[Spark on Dataproc]
+  S --> BQ
+  D --> GCS[Cloud Storage archive]
+  GCS --> DB[Databricks: bronze, silver, gold]
+  BQ --> M[Cloud Monitoring alert and dashboard]
+```
+
+## Deploy from scratch
+
+Run `terraform init && terraform apply` in each starter folder, in this order:
+
+1. `sessions/01-cloud-architecture-and-gcp-fundamentals/starter` (project basics)
+2. `sessions/02-storing-data-in-the-cloud/starter` (buckets, BigQuery)
+3. `sessions/04-docker-and-kubernetes-on-gke/starter` (GKE cluster `freight`)
+4. Kafka: the scripts in `sessions/05-kafka-on-gke/starter` (3 brokers, topics)
+5. `sessions/06-pub-sub-and-app-engine/starter` (Pub/Sub)
+6. `sessions/07-dataflow/starter` (streaming job)
+7. `sessions/08-spark-on-dataproc/starter` (Dataproc, batch and replay)
+8. `sessions/10-production-readiness-and-project-lab/starter` (alert, dashboard, budget)
+
+Databricks (session 9) is set up by hand in the workspace: import `docs/freight-lakehouse.ipynb`.
+
+## How to switch it off
+
+```bash
+gcloud dataflow jobs list --region europe-west3 --status=active   # then: gcloud dataflow jobs drain JOB_ID --region europe-west3
+gcloud dataproc clusters list --region europe-west3               # then delete any cluster listed
+cd sessions/04-docker-and-kubernetes-on-gke/starter && terraform apply -var node_count=0
+```
+
+Kafka disks, BigQuery tables and the archive stay. The alert, dashboard and budget cost nothing, so they stay on.
