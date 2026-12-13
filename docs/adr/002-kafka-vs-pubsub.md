@@ -1,4 +1,4 @@
-# ADR 001: Kafka for ocean events, Pub/Sub for air events
+# ADR 002: Kafka for ocean events, Pub/Sub for air events
 
 Status: accepted
 
