@@ -8,8 +8,8 @@ From **Billing → Reports**: your project, 16 November to 13 December 2026, gro
 
 | Service | Spent so far | What it was |
 |---|---|---|
-| Compute Engine | €1.90 | VMs and disks outside GKE, such as the Dataproc cluster |
-| Kubernetes Engine | €43.38 | The `freight` cluster and its node for Kafka, the producers and the generator |
+| Compute Engine | €1.90 | VM time: the GKE node (e2-standard-4) and the Dataproc cluster, only while they ran |
+| Kubernetes Engine | €43.38 | Cluster management fee ($0.10/h) for `freight`, billed while the cluster exists even at zero nodes; offset by the GKE free tier |
 | Dataflow | €0.29 | The streaming jobs `freight-live` and `freight-replay` |
 | Dataproc | €0.00 | Not listed in the report; the cluster ran about 15 minutes |
 | BigQuery | €0.00 | Tables and queries |
@@ -22,18 +22,18 @@ From **Billing → Reports**: your project, 16 November to 13 December 2026, gro
 
 ## What it would cost for a month in production
 
-The workshops switch things off at the end of each session. Your launch customer's platform doesn't stop: estimate it running every hour of a 30-day month (730 hours). Use the spend above, or the [pricing calculator](https://cloud.google.com/products/calculator).
+Running every hour of a 730-hour month, at list prices in USD. The node price is the page's default for this machine type (e2-standard-4 at $0.134 per hour); the region isn't confirmed, so Frankfurt may be somewhat higher.
 
 | Part of your platform | What runs | Per month |
 |---|---|---|
-| | | |
-| | | |
-| | | |
-| **Total** | | |
+| GKE node | One e2-standard-4 for the 3 Kafka brokers, producers and generator, 730 h | about $98 |
+| GKE cluster fee | $0.10/h = $73, covered by the free tier for one zonal cluster | $0 |
+| Dataflow worker | One streaming worker (2 vCPU, 8 GiB) for `freight-live`, 730 h, at $0.056 per vCPU-hour and $0.003557 per GiB-hour | about $103 or more (streaming rates are higher than these list rates) |
+| Everything else | BigQuery, Cloud Storage, Pub/Sub, Monitoring, networking at workshop volumes | about $6 |
+| **Total** | | **about $207** |
 
 ## Against the budget
 
-- Total per month against the budget: under or over, by how much.
-- The most expensive part, and why you need it.
-- If you're over: what you'd change first, and what your launch customer would lose.
-
+- **Over by about $177**: roughly 7 times Greenleaf's $30 per month.
+- **Most expensive parts:** the Dataflow worker (about $103) and the Kafka node (about $98) are about half each of the total. Dataflow gives the 60 s freshness (measured 3 s), and Kafka holds the replayable log.
+- **First change:** send the ocean events through Pub/Sub into BigQuery, as in session 6, and scale GKE to zero. That removes both big items. Greenleaf would lose the replayable Kafka log and the Dataflow departures-per-port table. Freshness would still need to be measured again.
