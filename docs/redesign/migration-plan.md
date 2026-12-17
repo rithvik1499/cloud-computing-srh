@@ -28,7 +28,7 @@ From today's platform to the redesign, without losing data.
 ## Cost while you migrate
 
 Running old and new side by side costs both at once. The second Dataflow job runs for about 2 weeks:
-336 hours at about $0.14 an hour, so about **$47 once**. The duplicate data is about 14 MB, which costs
+336 hours at about $0.17 an hour, so about **$56 once**. The duplicate data is about 14 MB, which costs
 almost nothing. After the cutover the second job is switched off and the monthly cost returns to the
 figure in docs/cost-estimate.md.
 

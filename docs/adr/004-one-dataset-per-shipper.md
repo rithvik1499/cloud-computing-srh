@@ -32,8 +32,8 @@ all have to be right.
 
 ## Consequences
 - **Cost:** datasets don't cost extra, because BigQuery bills for the bytes stored
-  and scanned either way. The shared Dataflow worker is about $103 a month at list
-  price, so split 25 ways it is about $4 a shipper, well under $15.
+  and scanned either way. The shared Dataflow worker is about $122 a month at list
+  price, so split 25 ways it is about $5 a shipper, well under $15.
 - **Freshness:** the design doesn't change it. Dataflow writes each event into its
   shipper's dataset, so the 60 s target should still hold. I haven't measured this again.
 - **Complexity:** I need a Terraform module per shipper (dataset, access, archive

@@ -28,14 +28,14 @@ Running every hour of a 730-hour month, at list prices in USD. The node price is
 |---|---|---|
 | GKE node | One e2-standard-4 for the 3 Kafka brokers, producers and generator, 730 h | about $98 |
 | GKE cluster fee | $0.10/h = $73, covered by the free tier for one zonal cluster | $0 |
-| Dataflow worker | One streaming worker (2 vCPU, 8 GiB) for `freight-live`, 730 h, at $0.056 per vCPU-hour and $0.003557 per GiB-hour | about $103 or more (streaming rates are higher than these list rates) |
+| Dataflow worker | One streaming worker (2 vCPU, 8 GiB) for `freight-live`, 730 h, at $0.056 per vCPU-hour and $0.003557 per GiB-hour | about $122 or more (streaming rates are higher than these list rates) |
 | Everything else | BigQuery, Cloud Storage, Pub/Sub, Monitoring, networking at workshop volumes | about $6 |
 | **Total** | | **about $207** |
 
 ## Against the budget
 
 - **Over by about $177**: roughly 7 times Greenleaf's $30 per month.
-- **Most expensive parts:** the Dataflow worker (about $103) and the Kafka node (about $98) are about half each of the total. Dataflow gives the 60 s freshness (measured 3 s), and Kafka holds the replayable log.
+- **Most expensive parts:** the Dataflow worker (about $122) and the Kafka node (about $98) are about half each of the total. Dataflow gives the 60 s freshness (measured 3 s), and Kafka holds the replayable log.
 - **First change:** send the ocean events through Pub/Sub into BigQuery, as in session 6, and scale GKE to zero. That removes both big items. Greenleaf would lose the replayable Kafka log and the Dataflow departures-per-port table. Freshness would still need to be measured again.
 
 
@@ -46,16 +46,16 @@ are my assumptions, and the rest I measured or calculated.
 
 | Part | Shared or per shipper | Per month, all 25 | Per shipper |
 |---|---|---|---|
-| Dataflow streaming worker, one, always on | Shared | $103 | $4.12 |
+| Dataflow streaming worker, one, always on | Shared | $122 | $4.88 |
 | Dev project: worker on about 20 hours (a) | Shared | $3 | $0.12 |
 | API, scales to zero (a) | Shared | $5 | $0.20 |
 | Alerts, dashboard, budget | Shared | $0 | $0 |
 | BigQuery, Pub/Sub, archive storage | Per shipper | $1 | $0.04 |
 | Reefer readings kept 1 year, Greenleaf only (a) | Per shipper | $2 | $0.08 |
-| **Total** | | **$114** | **$4.56** |
+| **Total** | | **$133** | **$5.32** |
 
 How I got the numbers:
-- **Dataflow:** 730 hours at the list price for one worker (2 vCPU, 8 GiB). The Frankfurt rate is not confirmed.
+- - **Dataflow:** 730 hours for one worker (e2-standard-2: 2 vCPU, 8 GiB) at Google's streaming rates, $0.069 per vCPU hour and $0.003557 per GiB hour, which is about $122 a month. The price page lists one rate for all regions, including Frankfurt. The worker's disk is not included.
 - **Storage:** my BigQuery tables hold about 7.1 MB and the raw bucket 6.7 MB, about 13.8 MB in
   all. If each of 25 shippers were as big as the whole platform today, times 4, that is about
   1.4 GB, which is about $0.03 a month. I rounded it up to $1.
@@ -64,9 +64,9 @@ How I got the numbers:
 - **API and dev (a):** estimates. I have not priced them.
 
 ## Against the budget
-- **Per shipper:** $4.56 on average, against half of Greenleaf's $30, which is $15.
-  The whole platform costs about $114 a month, against $375 for 25 shippers at $15.
-- **If one worker is not enough:** a second worker adds about $103, so the total is $217
-  and $8.68 a shipper, still under $15.
+- **Per shipper:** $5.32 on average, against half of Greenleaf's $30, which is $15.
+  The whole platform costs about $133 a month, against $375 for 25 shippers at $15.
+- **If one worker is not enough:** a second worker adds about $122, so the total is $255
+  and $10.20 a shipper, still under $15.
 - **The 26th shipper:** adds only its own storage, about $0.04 a month, plus about $0.08 if it
   also sends sensor readings like Greenleaf's. The worker stays the same while it keeps up.
