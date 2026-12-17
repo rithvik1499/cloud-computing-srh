@@ -19,11 +19,10 @@ costs and what it gives me.
    archive in Cloud Storage is the copy I rebuild from.
 
 ## Decision
-I chose **Pub/Sub**, because the Kafka node alone is about $98 a month at list price, and
-The whole budget for Greenleaf is $100. One Kafka node alone is about $98 a month, and Dataflow is still needed on top. Pub/Sub costs almost nothing at this volume.
+I chose **Pub/Sub**. Greenleaf's budget is $100 a month. One Kafka node is about $98 a month at list price, which is almost all of it, and Dataflow (about $122 a month) is still needed on top. Pub/Sub costs almost nothing at this volume.
 Kafka did what I needed in the tests: a replay gave matching counts (offsets
-4449 + 4639 + 4401 = 13,489) and killing one broker did not stop the producer. But
-Greenleaf cannot pay for it.
+4449 + 4639 + 4401 = 13,489) and killing one broker did not stop the producer. But it
+would nearly double the bill, so I leave it out.
 
 ## Consequences
 - **Cost:** about $98 a month saved against Kafka. Pub/Sub is close to nothing here.
