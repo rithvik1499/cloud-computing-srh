@@ -37,3 +37,36 @@ Running every hour of a 730-hour month, at list prices in USD. The node price is
 - **Over by about $177**: roughly 7 times Greenleaf's $30 per month.
 - **Most expensive parts:** the Dataflow worker (about $103) and the Kafka node (about $98) are about half each of the total. Dataflow gives the 60 s freshness (measured 3 s), and Kafka holds the replayable log.
 - **First change:** send the ocean events through Pub/Sub into BigQuery, as in session 6, and scale GKE to zero. That removes both big items. Greenleaf would lose the replayable Kafka log and the Dataflow departures-per-port table. Freshness would still need to be measured again.
+
+
+## Cost at 25 shippers (redesign)
+
+List prices in USD for a 730-hour month, with about 4 times today's events. Figures marked (a)
+are my assumptions, and the rest I measured or calculated.
+
+| Part | Shared or per shipper | Per month, all 25 | Per shipper |
+|---|---|---|---|
+| Dataflow streaming worker, one, always on | Shared | $103 | $4.12 |
+| Dev project: worker on about 20 hours (a) | Shared | $3 | $0.12 |
+| API, scales to zero (a) | Shared | $5 | $0.20 |
+| Alerts, dashboard, budget | Shared | $0 | $0 |
+| BigQuery, Pub/Sub, archive storage | Per shipper | $1 | $0.04 |
+| Reefer readings kept 1 year, Greenleaf only (a) | Per shipper | $2 | $0.08 |
+| **Total** | | **$114** | **$4.56** |
+
+How I got the numbers:
+- **Dataflow:** 730 hours at the list price for one worker (2 vCPU, 8 GiB). The Frankfurt rate is not confirmed.
+- **Storage:** my BigQuery tables hold about 7.1 MB and the raw bucket 6.7 MB, about 13.8 MB in
+  all. If each of 25 shippers were as big as the whole platform today, times 4, that is about
+  1.4 GB, which is about $0.03 a month. I rounded it up to $1.
+- **Reefer readings (a):** I assumed 1,000 containers, one reading a minute, about 200 bytes
+  each, kept a year: about 104 GB, which is about $2 a month.
+- **API and dev (a):** estimates. I have not priced them.
+
+## Against the budget
+- **Per shipper:** $4.56 on average, against half of Greenleaf's $30, which is $15.
+  The whole platform costs about $114 a month, against $375 for 25 shippers at $15.
+- **If one worker is not enough:** a second worker adds about $103, so the total is $217
+  and $8.68 a shipper, still under $15.
+- **The 26th shipper:** adds only its own storage, about $0.04 a month, plus about $0.08 if it
+  also sends sensor readings like Greenleaf's. The worker stays the same while it keeps up.
