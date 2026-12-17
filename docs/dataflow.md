@@ -17,4 +17,4 @@ One Beam streaming job (`freight-live`) handles both transport modes:
 - Job metrics: System latency was 1 s per stage at steady state (peak about 24 s during catch-up), consistent with the 3 s. Data freshness showed about 1.013 days on the Kafka stages because the job replayed yesterday's events at start-up; that reflects old event timestamps, not live lag.
 
 ## One change for Greenleaf
-Remove the Pub/Sub air branch and filter the ocean events to `shipper_id = SHP04` (lanes GBFXT-CNSHA, CNSHA-NLRTM, NLRTM-USHOU, CNYTN-USLAX). Greenleaf ships by ocean only, so the air events add processing cost and no value, and the worker's hourly cost has to fit the $30/month budget.
+Remove the Pub/Sub air branch and filter the ocean events to `shipper_id = SHP04` (lanes GBFXT-CNSHA, CNSHA-NLRTM, NLRTM-USHOU, CNYTN-USLAX). Greenleaf ships by ocean only, so the air events add processing cost and no value, and the worker's hourly cost has to fit the $100/month budget.

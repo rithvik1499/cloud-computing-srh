@@ -12,5 +12,5 @@
 - **What gold adds:** typed, deduplicated data with a version history. Time travel restored silver from 2,446 rows back to 12,413 after a deliberate overwrite. The same silver table also fed a first model: lane only 0.532 accuracy (below the 0.55 always-on-time baseline), with carrier 0.747.
 
 ## Where a lakehouse fits Greenleaf
-Greenleaf needs 60 s freshness (measured 3 s with Dataflow into BigQuery), 65% on-time per lane, and $30/month. BigQuery already serves the live and reliability tables for that. A lakehouse would fit for refining the raw archive, keeping table history and training the delay model, which is where it helped today. It would not fit as the live path: Databricks Free Edition is for learning, and a paid workspace would bill compute against the $30 budget. For launch I would keep BigQuery and not add the lakehouse.
+Greenleaf needs 60 s freshness (measured 3 s with Dataflow into BigQuery), 65% on-time per lane, and $100/month. BigQuery already serves the live and reliability tables for that. A lakehouse would fit for refining the raw archive, keeping table history and training the delay model, which is where it helped today. It would not fit as the live path: Databricks Free Edition is for learning, and a paid workspace would bill compute against the $100 budget. For launch I would keep BigQuery and not add the lakehouse.
 

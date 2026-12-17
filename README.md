@@ -38,11 +38,11 @@ Sessions run 16:30–19:00 in seminar room 1.4.
 
 ## How I hear that the platform is no longer fresh
 
-A Cloud Monitoring alert watches the age of the oldest unread message in the `air-events-dataflow` Pub/Sub subscription. If it passes 1 minute (Greenleaf freshness target: 60 s), an email goes to the owner. First check: is the Dataflow job running (`gcloud dataflow jobs list --region europe-west3 --status=active`), then its logs and system lag. Cost is watched by a budget of $30/month with emails at 50% and 90%.
+A Cloud Monitoring alert watches the age of the oldest unread message in the `air-events-dataflow` Pub/Sub subscription. If it passes 1 minute (Greenleaf freshness target: 60 s), an email goes to the owner. First check: is the Dataflow job running (`gcloud dataflow jobs list --region europe-west3 --status=active`), then its logs and system lag. Cost is watched by a budget of $100/month with emails at 50% and 90%.
 
 ## What the platform does for Greenleaf Foods (SHP04)
 
-It turns shipment events on four ocean lanes (GBFXT→CNSHA, CNSHA→NLRTM, NLRTM→USHOU, CNYTN→USLAX) into numbers Greenleaf can act on: how fresh the data is (target 60 s) and the share of shipments on time per lane (target 65%). Budget: $30 per month.
+It turns shipment events on four ocean lanes (GBFXT→CNSHA, CNSHA→NLRTM, NLRTM→USHOU, CNYTN→USLAX) into numbers Greenleaf can act on: how fresh the data is (target 60 s) and the share of shipments on time per lane (target 65%). Budget: $100 per month.
 
 ## Architecture
 

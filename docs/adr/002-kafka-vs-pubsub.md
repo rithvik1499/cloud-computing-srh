@@ -7,7 +7,7 @@ Date: 2026-12-17
 
 ## Context
 My shipper is Greenleaf Foods (SHP04), ocean only. Its targets are freshness of 60
-seconds, 65% on time on every lane, and a budget of $30 a month. Events need to reach
+seconds, 65% on time on every lane, and a budget of $100 a month. Events need to reach
 BigQuery within 60 seconds, and I want to be able to rebuild tables if my logic was wrong.
 I built Kafka on GKE in sessions 5 and 8 to learn it, so I could measure what it
 costs and what it gives me.
@@ -20,7 +20,7 @@ costs and what it gives me.
 
 ## Decision
 I chose **Pub/Sub**, because the Kafka node alone is about $98 a month at list price, and
-Greenleaf's whole budget is $30. Pub/Sub costs almost nothing at this volume.
+The whole budget for Greenleaf is $100. One Kafka node alone is about $98 a month, and Dataflow is still needed on top. Pub/Sub costs almost nothing at this volume.
 Kafka did what I needed in the tests: a replay gave matching counts (offsets
 4449 + 4639 + 4401 = 13,489) and killing one broker did not stop the producer. But
 Greenleaf cannot pay for it.

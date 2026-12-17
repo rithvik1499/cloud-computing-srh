@@ -7,7 +7,7 @@ Date: 2026-11-23
 
 ## Context
 Shipper: Greenleaf Foods (SHP04), ocean only. Targets: freshness 60 seconds,
-reliability 65% on time on every lane, budget $30 per month.
+reliability 65% on time on every lane, budget $100 per month.
 
 Evidence (docs/metrics.md, October 2026, 114 shipments): three of four lanes miss the
 65% target: Transpacific 45.8%, Asia-North Europe 54.8%, Transatlantic 56.7%. Average
@@ -30,7 +30,7 @@ without a freshness gain.
 ## Consequences
 - **Cost:** not costed yet. The batch layer runs inside BigQuery (load and scheduled
   queries, no cluster). The always-on streaming job (Pub/Sub and Dataflow) is the main
-  risk against the $30 budget and must be checked with the pricing calculator.
+  risk against the $100 budget and must be checked with the pricing calculator.
 - **Freshness:** shipment events within 60 s through the speed layer; rates, schedules
   and bookings as of the last daily load.
 - **Complexity:** two paths to build and monitor instead of one.

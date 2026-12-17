@@ -6,7 +6,7 @@ Proposed
 Date: 2026-12-17
 
 ## Context
-My shipper is Greenleaf Foods (SHP04). Its budget is $30 a month, and with 25
+My shipper is Greenleaf Foods (SHP04). Its budget is $100 a month, and with 25
 shippers the platform may cost $15 a shipper on average.
 The brief says every shipper must only see its own data, even in a shared table or
 dashboard. It also says that when a shipper leaves, all its data is deleted within

@@ -1,6 +1,6 @@
 # Architecture: Greenleaf Foods (SHP04)
 
-Targets: freshness 60 s, reliability 65% on time on every lane, budget $30/month. Ocean only.
+Targets: freshness 60 s, reliability 65% on time on every lane, budget $100/month. Ocean only.
 
 ```mermaid
 flowchart LR
@@ -22,7 +22,7 @@ flowchart LR
   CUR --> DASH
 
   subgraph REMOVED["Removed from reference platform"]
-    K["Kafka on Kubernetes<br/>too expensive for $30/month"]
+    K["Kafka on Kubernetes<br/>too expensive: about $98/month for one node"]
     AIR["Air freight path<br/>Greenleaf is ocean only"]
     SPK["Dataproc / Spark<br/>data is small, BigQuery is enough"]
   end

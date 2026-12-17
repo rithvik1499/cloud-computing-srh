@@ -1,6 +1,6 @@
 # Cost estimate
 
-Launch customer: SHP04 Greenleaf Foods (budget $30 per month)
+Launch customer: SHP04 Greenleaf Foods (budget $100 per month)
 
 ## What you've spent so far
 
@@ -28,13 +28,13 @@ Running every hour of a 730-hour month, at list prices in USD. The node price is
 |---|---|---|
 | GKE node | One e2-standard-4 for the 3 Kafka brokers, producers and generator, 730 h | about $98 |
 | GKE cluster fee | $0.10/h = $73, covered by the free tier for one zonal cluster | $0 |
-| Dataflow worker | One streaming worker (2 vCPU, 8 GiB) for `freight-live`, 730 h, at $0.056 per vCPU-hour and $0.003557 per GiB-hour | about $122 or more (streaming rates are higher than these list rates) |
+| Dataflow worker | One streaming worker (2 vCPU, 8 GiB) for `freight-live`, 730 h, at $0.069 per vCPU-hour and $0.003557 per GiB-hour | about $122 |
 | Everything else | BigQuery, Cloud Storage, Pub/Sub, Monitoring, networking at workshop volumes | about $6 |
-| **Total** | | **about $207** |
+| **Total** | | **about $226** |
 
 ## Against the budget
 
-- **Over by about $177**: roughly 7 times Greenleaf's $30 per month.
+- **Over by about $126**: roughly 2.3 times the $100 monthly budget.
 - **Most expensive parts:** the Dataflow worker (about $122) and the Kafka node (about $98) are about half each of the total. Dataflow gives the 60 s freshness (measured 3 s), and Kafka holds the replayable log.
 - **First change:** send the ocean events through Pub/Sub into BigQuery, as in session 6, and scale GKE to zero. That removes both big items. Greenleaf would lose the replayable Kafka log and the Dataflow departures-per-port table. Freshness would still need to be measured again.
 
@@ -64,7 +64,7 @@ How I got the numbers:
 - **API and dev (a):** estimates. I have not priced them.
 
 ## Against the budget
-- **Per shipper:** $5.32 on average, against half of Greenleaf's $30, which is $15.
+- **Per shipper:** $5.32 on average, against the $15 average target.
   The whole platform costs about $133 a month, against $375 for 25 shippers at $15.
 - **If one worker is not enough:** a second worker adds about $122, so the total is $255
   and $10.20 a shipper, still under $15.
