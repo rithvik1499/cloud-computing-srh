@@ -64,9 +64,9 @@ How I got the numbers:
 - **API and dev (a):** estimates. I have not priced them.
 
 ## Against the budget
-- **Per shipper:** $5.32 on average, against the $15 average target.
-  The whole platform costs about $133 a month, against $375 for 25 shippers at $15.
+- **Per shipper:** $5.32 on average, against the $50 average target (half of the $100 budget).
+  The whole platform costs about $133 a month, against $1,250 for 25 shippers at $50.
 - **If one worker is not enough:** a second worker adds about $122, so the total is $255
-  and $10.20 a shipper, still under $15.
+  and $10.20 a shipper, still under $50.
 - **The 26th shipper:** adds only its own storage, about $0.04 a month, plus about $0.08 if it
   also sends sensor readings like Greenleaf's. The worker stays the same while it keeps up.

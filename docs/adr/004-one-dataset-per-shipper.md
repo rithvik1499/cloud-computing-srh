@@ -7,7 +7,7 @@ Date: 2026-12-17
 
 ## Context
 My shipper is Greenleaf Foods (SHP04). Its budget is $100 a month, and with 25
-shippers the platform may cost $15 a shipper on average.
+shippers the platform may cost $50 a shipper on average.
 The brief says every shipper must only see its own data, even in a shared table or
 dashboard. It also says that when a shipper leaves, all its data is deleted within
 30 days, including the raw archive. And adding the 25th shipper should be easy.
@@ -33,7 +33,7 @@ all have to be right.
 ## Consequences
 - **Cost:** datasets don't cost extra, because BigQuery bills for the bytes stored
   and scanned either way. The shared Dataflow worker is about $122 a month at list
-  price, so split 25 ways it is about $5 a shipper, well under $15.
+  price, so split 25 ways it is about $5 a shipper, well under $50.
 - **Freshness:** the design doesn't change it. Dataflow writes each event into its
   shipper's dataset, so the 60 s target should still hold. I haven't measured this again.
 - **Complexity:** I need a Terraform module per shipper (dataset, access, archive
