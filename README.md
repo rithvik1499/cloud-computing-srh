@@ -44,21 +44,42 @@ A Cloud Monitoring alert watches the age of the oldest unread message in the `ai
 
 It turns shipment events on four ocean lanes (GBFXT→CNSHA, CNSHA→NLRTM, NLRTM→USHOU, CNYTN→USLAX) into numbers Greenleaf can act on: how fresh the data is (target 60 s) and the share of shipments on time per lane (target 65%). Budget: $100 per month.
 
-## Architecture
+## Architecture (as built)
 
 ```mermaid
 flowchart LR
-  G[Event generator] --> K[Kafka on GKE]
-  G --> P[Pub/Sub]
-  K --> D[Dataflow streaming]
-  P --> D
-  D --> BQ[BigQuery]
-  K --> S[Spark on Dataproc]
-  S --> BQ
-  D --> GCS[Cloud Storage archive]
-  GCS --> DB[Databricks: bronze, silver, gold]
-  BQ --> M[Cloud Monitoring alert and dashboard]
+  subgraph BATCH["BATCH: daily files"]
+    F["Daily files<br/>rates, schedules, bookings"] --> RAW[("Cloud Storage<br/>raw bucket")]
+    RAW --> LOAD["bq load"]
+    LOAD --> CUR[("BigQuery<br/>curated tables")]
+    CUR --> REL["Reliability report<br/>on-time % per lane vs 65%"]
+  end
+
+  subgraph LIVE["LIVE: within 60 s"]
+    G["Ocean events<br/>event generator"] --> K["Kafka on GKE<br/>node about $98"]
+    K --> DF["Dataflow<br/>worker about $122"]
+    DF --> EV[("BigQuery<br/>live_events")]
+    EV --> OPS["Ops view<br/>live_status"]
+    DF --> ARC[("Cloud Storage<br/>raw archive")]
+  end
+
+  ARC -. "by hand" .-> DB["Databricks, free edition<br/>bronze, silver, gold"]
+
+  style LIVE fill:#fde2e2,stroke:#c0392b
+  style BATCH fill:#e2eefd,stroke:#2e6fbf
 ```
+
+Always on, this costs about $226 a month. More in [docs/architecture/v1.md](docs/architecture/v1.md).
+
+## Redesign for 25 shippers
+
+Pub/Sub replaces Kafka, one shared Dataflow job routes events by shipper_id, and Greenleaf's two rules run in Dataflow. It costs about $133 a month for 25 shippers, which is $5.32 each against the $50 target.
+
+- [Architecture v1 (as built)](docs/architecture/v1.md) and [v2 (redesign)](docs/architecture/v2.md)
+- [Impact of the brief](docs/redesign/impact.md)
+- [Migration plan](docs/redesign/migration-plan.md)
+- [Cost estimate](docs/cost-estimate.md)
+- Decisions: [ADR 001](docs/adr/001-processing-pattern.md), [002](docs/adr/002-kafka-vs-pubsub.md) (replaced by 005), [003](docs/adr/003-bigquery-vs-databricks.md), [004](docs/adr/004-one-dataset-per-shipper.md), [005](docs/adr/005-pubsub-replaces-kafka.md), [006](docs/adr/006-greenleaf-rules-in-dataflow.md), [007](docs/adr/007-now-later-push-back.md)
 
 ## Deploy from scratch
 

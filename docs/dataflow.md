@@ -18,3 +18,14 @@ One Beam streaming job (`freight-live`) handles both transport modes:
 
 ## One change for Greenleaf
 Remove the Pub/Sub air branch and filter the ocean events to `shipper_id = SHP04` (lanes GBFXT-CNSHA, CNSHA-NLRTM, NLRTM-USHOU, CNYTN-USLAX). Greenleaf ships by ocean only, so the air events add processing cost and no value, and the worker's hourly cost has to fit the $100/month budget.
+
+## Load test, 18 Dec 2026
+I wanted to know if one worker keeps Greenleaf's 60 s freshness at the rate its containers would send. Greenleaf's 995 containers, one reading a minute each, make 16.6 readings a second.
+- **Setup:** the job as built (Kafka, one worker). I sent test events at 17 a second. They stand in for readings, because there are no real sensors yet.
+- **At 17 a second:** usually about 8 s behind. The worst of 10 checks was 29 s.
+- **At 34 a second (double):** the worst check was 22 s.
+- **What it shows:** at Greenleaf's rate the job stayed under 60 s. I did not find the limit.
+- **What it does not show:** I did not test the Pub/Sub path that replaces Kafka, so the lag alert at 45 s stays in the plan.
+
+## In the redesign
+The SHP04 filter above is only a suggestion and is not in `pipeline.py`. Events already carry `shipper_id`, so one shared job routes them to one dataset per shipper (ADR 004). Pub/Sub replaces Kafka (ADR 005).
