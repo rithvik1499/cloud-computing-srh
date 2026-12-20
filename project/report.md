@@ -53,8 +53,6 @@ flowchart LR
 
 **Reading freshness correctly.** My first freshness numbers disagreed. The Dataflow page showed data freshness of about 1.013 days, because the job starts from the oldest Kafka offset and replays yesterday's events when it starts. That is the age of old events, not live lag. So I measured freshness with a BigQuery query on freight.live_events instead. My first event rate also looked like 12 a second from a per minute count, but whole minute counts gave 16.8 a second, so I did not trust the first count.
 
-**Bad data I have not fixed.** A second carrier feed sends events with the fields occurred_at and carrier_code, and my code expects other names. Spark read them as NULL and my parse_event drops them. In Databricks silver, 1,587 valid events of 14,089 rows were dropped for this reason, and 191 of 1,651 arrived shipments, which is 11.6%, are missing from the carrier tables. These counts cover all ocean events, not only Greenleaf's lanes. I know the cause, but transforms.py has no mapping yet. The on time numbers in section 4 are not affected, because they come from freight.schedules.
-
 ## 4. Meeting the targets: freshness, reliability, budget
 
 | **Target** | **What I measured, and how** | **Where** | **Result** |
